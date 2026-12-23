@@ -1,0 +1,67 @@
+openapi: 3.0.0
+info:
+  title: Electricity Tracker Serverless API Gateway
+  version: 1.0.0
+
+x-yc-apigateway:
+  cors:
+    origin: "*"
+    methods: "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+    allowedHeaders: "Content-Type, Authorization"
+    maxAge: 86400
+
+paths:
+  /:
+    get:
+      summary: Serve SPA entrypoint
+      x-yc-apigateway-integration:
+        type: object_storage
+        bucket: ${BUCKET_NAME}
+        object: index.html
+        service_account_id: ${SERVICE_ACCOUNT_ID}
+
+  /api/{proxy+}:
+    parameters:
+      - name: proxy
+        in: path
+        required: true
+        schema:
+          type: string
+    x-yc-apigateway-any-method:
+      summary: Proxy API requests to Yandex Cloud Function
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: ${FUNCTION_ID}
+        service_account_id: ${SERVICE_ACCOUNT_ID}
+        payload_format_version: "0.1"
+
+  /assets/{file+}:
+    get:
+      summary: Serve built static assets
+      parameters:
+        - name: file
+          in: path
+          required: true
+          schema:
+            type: string
+      x-yc-apigateway-integration:
+        type: object_storage
+        bucket: ${BUCKET_NAME}
+        object: assets/{file}
+        service_account_id: ${SERVICE_ACCOUNT_ID}
+
+  /{file+}:
+    get:
+      summary: Serve static file or SPA fallback
+      parameters:
+        - name: file
+          in: path
+          required: true
+          schema:
+            type: string
+      x-yc-apigateway-integration:
+        type: object_storage
+        bucket: ${BUCKET_NAME}
+        object: "{file}"
+        error_object: index.html
+        service_account_id: ${SERVICE_ACCOUNT_ID}
