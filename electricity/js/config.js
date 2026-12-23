@@ -2,6 +2,8 @@ const SUPABASE_SETUP_MESSAGE =
   "Не настроено подключение к Supabase. Укажите VITE_SUPABASE_URL и VITE_SUPABASE_ANON_KEY.";
 const POCKETBASE_SETUP_MESSAGE =
   "Не настроено подключение к PocketBase. Укажите VITE_POCKETBASE_URL.";
+const YANDEX_SETUP_MESSAGE =
+  "Не настроено подключение к Yandex Cloud API. Укажите корректный VITE_YANDEX_API_URL (URL или относительный путь вида /api).";
 const SETUP_MESSAGE = SUPABASE_SETUP_MESSAGE;
 
 function isMissing(value) {
@@ -20,13 +22,21 @@ function isHttpUrl(value) {
   }
 }
 
+function isRootRelativePath(value) {
+  return typeof value === "string" && value.startsWith("/") && !value.startsWith("//");
+}
+
 export function getBackendKind(env = import.meta.env) {
   const explicit = String(env?.VITE_BACKEND ?? "")
     .trim()
     .toLowerCase();
 
-  if (explicit === "pocketbase" || explicit === "supabase") {
+  if (explicit === "yandex" || explicit === "pocketbase" || explicit === "supabase") {
     return explicit;
+  }
+
+  if (!isMissing(env?.VITE_YANDEX_API_URL)) {
+    return "yandex";
   }
 
   if (!isMissing(env?.VITE_POCKETBASE_URL)) {
@@ -57,4 +67,20 @@ export function getPocketBaseConfig(env = import.meta.env) {
   }
 
   return { url: url.replace(/\/$/, "") };
+}
+
+export function getYandexConfig(env = import.meta.env) {
+  const rawUrl = env?.VITE_YANDEX_API_URL;
+
+  if (isMissing(rawUrl)) {
+    return { url: "/api" };
+  }
+
+  const trimmed = rawUrl.trim();
+  if (!isHttpUrl(trimmed) && !isRootRelativePath(trimmed)) {
+    throw new Error(YANDEX_SETUP_MESSAGE);
+  }
+
+  const normalized = trimmed.replace(/\/+$/, "");
+  return { url: normalized || "/api" };
 }
