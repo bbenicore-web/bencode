@@ -1,0 +1,27 @@
+-- Idempotent YQL DDL schema for Yandex Cloud YDB Serverless
+-- Apply via: node electricity/yandex/scripts/apply-schema.mjs
+
+CREATE TABLE IF NOT EXISTS users (
+  id Utf8 NOT NULL,
+  email Utf8 NOT NULL,
+  password_hash Utf8 NOT NULL,
+  created_at Utf8 NOT NULL,
+  updated_at Utf8 NOT NULL,
+  PRIMARY KEY (id),
+  INDEX idx_users_email GLOBAL UNIQUE SYNC ON (email)
+);
+
+CREATE TABLE IF NOT EXISTS electricity_readings (
+  user_id Utf8 NOT NULL,
+  id Utf8 NOT NULL,
+  reading_date Utf8 NOT NULL,
+  t1_reading Double NOT NULL,
+  t2_reading Double NOT NULL,
+  t1_rate Double NOT NULL,
+  t2_rate Double NOT NULL,
+  is_paid Bool NOT NULL,
+  created_at Utf8 NOT NULL,
+  updated_at Utf8 NOT NULL,
+  PRIMARY KEY (user_id, id),
+  INDEX idx_readings_user_date GLOBAL UNIQUE SYNC ON (user_id, reading_date)
+);

@@ -1,0 +1,19 @@
+{
+  "name": "electricity-yandex-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Yandex Cloud Function (Node.js 22) + YDB Serverless backend for the Electricity tracker",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start:local": "node scripts/local-server.mjs",
+    "schema:apply": "node scripts/apply-schema.mjs",
+    "migrate:pocketbase": "node scripts/migrate-pocketbase.mjs"
+  },
+  "dependencies": {
+    "ydb-sdk": "^5.11.1"
+  }
+}

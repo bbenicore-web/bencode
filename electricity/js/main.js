@@ -3,7 +3,8 @@ import { createAuthService } from "./auth-service.js";
 import {
   getBackendKind,
   getPocketBaseConfig,
-  getSupabaseConfig
+  getSupabaseConfig,
+  getYandexConfig
 } from "./config.js";
 import {
   createPocketBaseAuthService,
@@ -16,6 +17,12 @@ import {
   createSupabaseClient,
   toUserMessage as toSupabaseUserMessage
 } from "./supabase.js";
+import {
+  createYandexAuthService,
+  createYandexClient,
+  createYandexReadingsRepository,
+  toUserMessage as toYandexUserMessage
+} from "./yandex-backend.js";
 
 function renderSetupScreen(root, message) {
   root.innerHTML = `
@@ -58,6 +65,14 @@ export function createPocketBaseProductionServices(client) {
   };
 }
 
+export function createYandexProductionServices(client) {
+  return {
+    auth: createYandexAuthService(client),
+    readings: createYandexReadingsRepository(client),
+    toUserMessage: toYandexUserMessage
+  };
+}
+
 export async function bootstrap({
   env = import.meta.env,
   root = document.querySelector("#app")
@@ -66,7 +81,11 @@ export async function bootstrap({
   let services;
 
   try {
-    if (backend === "pocketbase") {
+    if (backend === "yandex") {
+      const config = getYandexConfig(env);
+      const client = createYandexClient(config);
+      services = createYandexProductionServices(client);
+    } else if (backend === "pocketbase") {
       const config = getPocketBaseConfig(env);
       const client = createPocketBaseClient(config);
       services = createPocketBaseProductionServices(client);
